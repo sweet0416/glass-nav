@@ -1,0 +1,97 @@
+{
+  "title": "Docker Hub",
+  "subtitle": "本地容器服务",
+  "groups": [
+    {
+      "name": "管理",
+      "services": [
+        {
+          "id": "portainer",
+          "name": "Portainer",
+          "description": "容器管理",
+          "url": "http://localhost:9000",
+          "icon": "portainer",
+          "accent": "#13b9ed"
+        },
+        {
+          "id": "nginx",
+          "name": "Nginx Proxy",
+          "description": "反向代理",
+          "url": "http://localhost:81",
+          "icon": "nginx",
+          "accent": "#00c853"
+        }
+      ]
+    },
+    {
+      "name": "监控",
+      "services": [
+        {
+          "id": "grafana",
+          "name": "Grafana",
+          "description": "可视化",
+          "url": "http://localhost:3000",
+          "icon": "grafana",
+          "accent": "#f46800"
+        },
+        {
+          "id": "prometheus",
+          "name": "Prometheus",
+          "description": "指标采集",
+          "url": "http://localhost:9090",
+          "icon": "prometheus",
+          "accent": "#e6522c"
+        }
+      ]
+    },
+    {
+      "name": "应用",
+      "services": [
+        {
+          "id": "homeassistant",
+          "name": "Home Assistant",
+          "description": "智能家居",
+          "url": "http://localhost:8123",
+          "icon": "home",
+          "accent": "#03a9f4"
+        },
+        {
+          "id": "nextcloud",
+          "name": "Nextcloud",
+          "description": "网盘",
+          "url": "http://localhost:8080",
+          "icon": "cloud",
+          "accent": "#0082c9"
+        },
+        {
+          "id": "jellyfin",
+          "name": "Jellyfin",
+          "description": "媒体库",
+          "url": "http://localhost:8096",
+          "icon": "media",
+          "accent": "#aa5cc3"
+        },
+        {
+          "id": "vaultwarden",
+          "name": "Vaultwarden",
+          "description": "密码库",
+          "url": "http://localhost:8081",
+          "icon": "lock",
+          "accent": "#175ddc"
+        }
+      ]
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Docker Desktop",
+      "url": "docker-desktop://",
+      "icon": "docker"
+    },
+    {
+      "name": "终端",
+      "url": "#terminal",
+      "icon": "terminal"
+    }
+  ]
+}

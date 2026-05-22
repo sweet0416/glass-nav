@@ -1,0 +1,171 @@
+<script>
+(function () {
+  var ROOT_ID = "ios-glass-fx-root";
+
+  function mountGlass() {
+    if (document.getElementById(ROOT_ID)) return true;
+
+    var sunMain = document.querySelector(".sun-main");
+    var cover = sunMain && sunMain.querySelector(".cover");
+    var mountEl = cover || sunMain || document.body;
+    if (!sunMain) return false;
+
+    var root = document.createElement("div");
+    root.id = ROOT_ID;
+    root.setAttribute("aria-hidden", "true");
+    root.innerHTML =
+      '<div class="ios-glass-orbs"><span></span><span></span><span></span></div>' +
+      '<div class="ios-glass-light"></div>';
+    mountEl.appendChild(root);
+
+    var light = root.querySelector(".ios-glass-light");
+    var targetX = window.innerWidth * 0.5;
+    var targetY = window.innerHeight * 0.35;
+    var currentX = targetX;
+    var currentY = targetY;
+
+    function setPos(x, y) {
+      light.style.transform = "translate3d(" + x + "px," + y + "px,0)";
+    }
+
+    window.addEventListener(
+      "pointermove",
+      function (e) {
+        targetX = e.clientX;
+        targetY = e.clientY;
+      },
+      { passive: true }
+    );
+
+    function tick() {
+      currentX += (targetX - currentX) * 0.85;
+      currentY += (targetY - currentY) * 0.85;
+      setPos(currentX, currentY);
+      requestAnimationFrame(tick);
+    }
+    setPos(currentX, currentY);
+    requestAnimationFrame(tick);
+    return true;
+  }
+
+  if (!mountGlass()) {
+    var t1 = setInterval(function () {
+      if (mountGlass()) clearInterval(t1);
+    }, 300);
+    setTimeout(function () {
+      clearInterval(t1);
+    }, 10000);
+  }
+})();
+</script>
+
+<script>
+(function () {
+  var WEATHER_CITY = "太仓";
+  var TAICANG_LAT = 31.46;
+  var TAICANG_LON = 121.11;
+
+  var WMO_TEXT = {
+    0: "晴", 1: "晴", 2: "多云", 3: "阴",
+    45: "雾", 48: "雾", 51: "小雨", 53: "中雨", 55: "大雨",
+    61: "小雨", 63: "中雨", 65: "大雨",
+    71: "小雪", 73: "中雪", 75: "大雪",
+    80: "阵雨", 81: "阵雨", 82: "暴雨",
+    95: "雷雨", 96: "雷雨", 99: "雷雨"
+  };
+
+  function getWeatherStyle(code) {
+    if (code === 0 || code === 1) return { icon: "☀️", cls: "w-sunny" };
+    if (code === 2) return { icon: "🌤️", cls: "w-sunny" };
+    if (code === 3) return { icon: "☁️", cls: "" };
+    if (code === 45 || code === 48) return { icon: "🌫️", cls: "" };
+    if (code >= 51 && code <= 67) return { icon: "🌧️", cls: "w-rain" };
+    if (code >= 71 && code <= 77) return { icon: "❄️", cls: "w-snow" };
+    if (code >= 80 && code <= 82) return { icon: "🌧️", cls: "w-rain" };
+    if (code >= 85 && code <= 86) return { icon: "🌨️", cls: "w-snow" };
+    if (code >= 95) return { icon: "⛈️", cls: "w-storm" };
+    return { icon: "🌡️", cls: "" };
+  }
+
+  function ensureBox() {
+    var el = document.getElementById("ios-weather-widget");
+    if (el) return el;
+    el = document.createElement("div");
+    el.id = "ios-weather-widget";
+    el.innerHTML =
+      '<div class="w-deco" aria-hidden="true">🌡️</div>' +
+      '<div class="w-content">' +
+      '<div class="w-city">加载中…</div>' +
+      '<div class="w-main">--°</div>' +
+      '<div class="w-sub">--</div>' +
+      "</div>";
+    document.body.appendChild(el);
+    return el;
+  }
+
+  function render(box, temp, code) {
+    var style = getWeatherStyle(code);
+    box.className = "";
+    box.id = "ios-weather-widget";
+    if (style.cls) box.classList.add(style.cls);
+    box.querySelector(".w-deco").textContent = style.icon;
+    box.querySelector(".w-city").textContent = "太仓";
+    box.querySelector(".w-main").textContent = Math.round(temp) + "°C";
+    box.querySelector(".w-sub").textContent = WMO_TEXT[code] || "天气";
+  }
+
+  function fetchWeather(lat, lon) {
+    var box = ensureBox();
+    fetch(
+      "https://api.open-meteo.com/v1/forecast?latitude=" +
+        lat +
+        "&longitude=" +
+        lon +
+        "&current=temperature_2m,weather_code&timezone=Asia/Shanghai"
+    )
+      .then(function (r) {
+        return r.json();
+      })
+      .then(function (data) {
+        var cur = data.current;
+        render(box, cur.temperature_2m, cur.weather_code);
+      })
+      .catch(function () {
+        box.querySelector(".w-city").textContent = "天气获取失败";
+      });
+  }
+
+  function load() {
+    fetch(
+      "https://geocoding-api.open-meteo.com/v1/search?name=" +
+        encodeURIComponent(WEATHER_CITY) +
+        "&count=1&language=zh"
+    )
+      .then(function (r) {
+        return r.json();
+      })
+      .then(function (data) {
+        if (!data.results || !data.results.length) {
+          fetchWeather(TAICANG_LAT, TAICANG_LON);
+          return;
+        }
+        var p = data.results[0];
+        fetchWeather(p.latitude, p.longitude);
+      })
+      .catch(function () {
+        fetchWeather(TAICANG_LAT, TAICANG_LON);
+      });
+  }
+
+  function startWeather() {
+    load();
+    setInterval(load, 30 * 60 * 1000);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", startWeather);
+  } else {
+    startWeather();
+  }
+})();
+</script>
